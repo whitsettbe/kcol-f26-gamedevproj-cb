@@ -109,7 +109,9 @@ func _process(delta: float) -> void:
 				input_timeouts[dir] = -INPUT_ECHO_DELAY
 			
 		# Check for player inputs, if the tree is not paused
-		if Input.is_anything_pressed() and not get_tree().paused:
+		#  and the level fade is completed
+		if Input.is_anything_pressed() and not get_tree().paused \
+				and get_parent().fade_is_complete():
 			handle_key_input()
 
 
