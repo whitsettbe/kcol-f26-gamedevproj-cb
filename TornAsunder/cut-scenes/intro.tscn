@@ -6,6 +6,7 @@
 
 [node name="Intro" type="Node2D" unique_id=385759495]
 script = ExtResource("1_lu0bb")
+scroll_speed = 25
 
 [node name="Background" type="ColorRect" parent="." unique_id=835922579]
 offset_right = 1152.0
@@ -23,11 +24,6 @@ size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("2_xf62s")
 theme_override_font_sizes/font_size = 24
 text = "
-
-
-
-
-
 Boarding the plane, it was business as usual.
 Just like any other day.
 
@@ -60,7 +56,7 @@ Something isn't right.
 ''Please brace yourselves for an emergency landing!''
 
 
-With a sickening explosion the plane crashes into 
+With a sickening explosion, the plane crashes into 
 the ground.
 
 
