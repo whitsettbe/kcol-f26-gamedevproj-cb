@@ -10,7 +10,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 
-# Opens default first level
+# Opens first level/cut scene
+func _on_newgame_pressed() -> void:
+	Globals.level_idx = 0
+	get_tree().change_scene_to_file("res://scenes/multilevel.tscn")
+
+# Opens the current level/cut scene
 func _on_continue_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/multilevel.tscn")
 
