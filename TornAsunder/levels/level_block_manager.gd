@@ -110,8 +110,10 @@ func _process(delta: float) -> void:
 			
 		# Check for player inputs, if the tree is not paused
 		#  and the level fade is completed
+		var fading = not (get_parent() is Window \
+				or get_parent().fade_is_complete())
 		if Input.is_anything_pressed() and not get_tree().paused \
-				and get_parent().fade_is_complete():
+				and not fading:
 			handle_key_input()
 
 
