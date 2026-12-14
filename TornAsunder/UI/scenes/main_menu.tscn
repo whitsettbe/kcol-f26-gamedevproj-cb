@@ -38,7 +38,17 @@ script/source = "extends VBoxContainer
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	$Continue.grab_focus()
+	
+	# Check if a game is in progress
+	if Globals.level_idx == 0:
+		# If no current game, don't show \"continue\"
+		$Continue.hide()
+		$\"New Game\".grab_focus()
+		
+	else:
+		# If a game currently running, show and focus \"continue\"
+		$Continue.show()
+		$Continue.grab_focus()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -89,14 +99,13 @@ expand_mode = 1
 
 [node name="Button_manager" type="VBoxContainer" parent="." unique_id=1862597158]
 offset_left = 384.0
-offset_top = 256.0
+offset_top = 280.0
 offset_right = 768.0
-offset_bottom = 512.0
+offset_bottom = 544.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 1
 theme_override_constants/separation = 16
-alignment = 1
 script = SubResource("GDScript_bqqt6")
 
 [node name="Continue" type="Button" parent="Button_manager" unique_id=1111363939]
@@ -105,6 +114,13 @@ theme_override_constants/outline_size = 16
 theme_override_fonts/font = ExtResource("3_6qo3m")
 theme_override_font_sizes/font_size = 32
 text = "Continue"
+
+[node name="New Game" type="Button" parent="Button_manager" unique_id=1691934777]
+layout_mode = 2
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("3_6qo3m")
+theme_override_font_sizes/font_size = 32
+text = "New Game"
 
 [node name="Level Navigator" type="Button" parent="Button_manager" unique_id=1700296141]
 layout_mode = 2
@@ -134,6 +150,7 @@ visible = false
 visible = false
 
 [connection signal="pressed" from="Button_manager/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Button_manager/New Game" to="." method="_on_newgame_pressed"]
 [connection signal="pressed" from="Button_manager/Level Navigator" to="Layer Navigator" method="open"]
 [connection signal="pressed" from="Button_manager/Settings" to="Settings" method="open"]
 [connection signal="pressed" from="Button_manager/Quit" to="." method="_on_quit_pressed"]
