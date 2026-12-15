@@ -30,6 +30,7 @@ var level_fading = false # indicate whether a fade is in progress
 @onready var sfx_level_fade_out: AudioStreamPlayer = $sfx_level_fade_out
 @onready var sfx_level_fade_in: AudioStreamPlayer = $sfx_level_fade_in
 
+var background_audio : Array[AudioStreamPlayer]
 
 
 # Called when the node enters the scene tree for the first time.
@@ -41,9 +42,11 @@ func _ready() -> void:
 			assert(self.get_node_or_null(stream_name) is AudioStreamPlayer,
 				("An AudioStreamPlayer named \"{0}\""
 				 + " could not be found in multilevel.").format([stream_name]))
+			background_audio.append(get_node(stream_name))
 	
 	# Start the current level or cut scene
 	load_game_seq(Globals.game_seq_idx)
+	update_audio(true) # force audio to start
 	fadein()
 
 
@@ -58,19 +61,18 @@ func load_game_seq(idx : int) -> void:
 	Globals.game_seq_scene = load(Globals.game_seq_paths[idx]).instantiate()
 	call_deferred("add_child", Globals.game_seq_scene)
 	connect_game_seq_signals()
+	update_audio()
 	level_state_stack = []
 	level_state_stack_times = []
 	
 	if Globals.game_seq_scene is Level:
 		# These things don't make sense for cut scenes
-
 		compute_level_transform()
 		
 		# Check to see if the playlist should be changed,
 		#  or if the final level audio should play. 
-		check_for_layer_change(Globals.game_seq_scene.layer)
-		check_for_final_level()
-	
+		#check_for_layer_change(Globals.game_seq_scene.layer)
+		#check_for_final_level()
 	
 	# Hide HUD etc. if on a cut scene
 	for ui_element in [$LevelFrame, $HUD]:
@@ -261,6 +263,53 @@ func compute_level_transform() -> void:
 			Vector2(0, viewport_size.y - open_bottom)
 
 
+# Updates which background audio is playing, according to rules in Globals.
+# Param `force` indicates whether audio should be forced to start,
+#  scanning for the most recent game sequence element with specified audio.
+#  If false, audio will not be changed unless Globals specifically specifies
+#  new audio for this scene.
+func update_audio(force : bool = false) -> void:
+	
+	# If forcing new audio...
+	if force:
+		
+		# Stop all current background audio
+		for aud in background_audio:
+			aud.stop()
+		
+		# Find the most recent level with specified audio
+		var recent_idx = Globals.game_seq_idx
+		while recent_idx >= 0 and Globals.game_seq_paths[recent_idx] \
+				not in Globals.game_seq_audio_starts:
+			recent_idx -= 1
+		if recent_idx < 0:
+			return
+		
+		# Start the specified audio
+		var desired_aud_name = Globals.game_seq_audio_starts[
+				Globals.game_seq_paths[recent_idx]]
+		if desired_aud_name != null:
+			get_node(desired_aud_name).play()
+		
+	# Otherwise...
+	else:
+		
+		# If no audio requested, don't change anything
+		if Globals.game_seq_paths[Globals.game_seq_idx] not in \
+				Globals.game_seq_audio_starts:
+			return
+			
+		# Stop existing background audio
+		for aud in background_audio:
+			aud.stop()
+			
+		# Start the specified audio
+		var desired_aud_name = Globals.game_seq_audio_starts[
+				Globals.game_seq_paths[Globals.game_seq_idx]]
+		if desired_aud_name != null:
+			get_node(desired_aud_name).play()
+
+
 # Checks to see if layers have changed between
 #  levels. If they have, then the Playlist of music corrosponding 
 #  to the approproate layer plays.
@@ -268,35 +317,34 @@ func compute_level_transform() -> void:
 #  NOTE: Currently, this function is called when you use the level
 #  navigator to go to a level in the layer you are already in, 
 #  this is less than ideal but works good enough for now. 
-func check_for_layer_change(newLayer) -> void:
-	if (newLayer != current_layer):
-		
-		# Stop previous playlist
-		caves_playlist.stop()
-		ruins_playlist.stop()
-		bog_playlist.stop()
-		
-		# Play correct playlist
-		if (newLayer == 0):
-			caves_playlist.play()
-		if (newLayer == 1):
-			ruins_playlist.play()
-		if(newLayer == 2):
-			bog_playlist.play()
-		
-		# Update layer
-		current_layer = newLayer
+#func check_for_layer_change(newLayer) -> void:
+#	if (newLayer != current_layer):
+#		
+#		# Stop previous playlist
+#		caves_playlist.stop()
+#		ruins_playlist.stop()
+#		bog_playlist.stop()
+#		
+#		# Play correct playlist
+#		if (newLayer == 0):
+#			caves_playlist.play()
+#		if (newLayer == 1):
+#			ruins_playlist.play()
+#		if(newLayer == 2):
+#			bog_playlist.play()
+#		
+#		# Update layer
+#		current_layer = newLayer
 
 # Checks to see if the level is the final level,
 #  If so, play the finale music.
-func check_for_final_level()-> void:
-		if(Globals.game_seq_scene.is_final == true):
-			
-			# Stop music currently playing
-			caves_playlist.stop()
-			ruins_playlist.stop()
-			bog_playlist.stop()
-			
-			# Play false reverie
-			false_reverie.play()
-		
+#func check_for_final_level()-> void:
+#		if(Globals.game_seq_scene.is_final == true):
+#			
+#			# Stop music currently playing
+#			caves_playlist.stop()
+#			ruins_playlist.stop()
+#			bog_playlist.stop()
+#			
+#			# Play false reverie
+#			false_reverie.play()

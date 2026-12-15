@@ -47,7 +47,7 @@ const game_seq_paths = [
 #  with audio names matching AudioStreamPlayer nodes in multilevel
 #  (null means no audio)
 const game_seq_audio_starts = {
-	"res://cut-scenes/intro.tscn" : null,
+	"res://cut-scenes/intro.tscn" : "hope_and_love",
 	"res://cut-scenes/welcome_caves.tscn" : null,
 	"res://levels/Caves/01 - Just Walk.tscn" : "caves_playlist",
 	"res://cut-scenes/welcome_ruins.tscn" : null,
@@ -83,6 +83,13 @@ func _ready() -> void:
 		else:
 			scene_level_numbers.append(0)
 	total_num_levels = level_num - 1
+			
+	# Confirm that level audio is attributed to levels that exist
+	for path in game_seq_audio_starts:
+		assert(path in game_seq_paths,
+			("You can't associate audio to a scene ({0})"
+			+ " that isn't in Globals.game_seq_paths").format([path]))
+	
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

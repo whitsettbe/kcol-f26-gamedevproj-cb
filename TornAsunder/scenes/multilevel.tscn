@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" uid="uid://dylmckwasaal4" path="res://music/ruins/decision.ogg" id="9_uig46"]
 [ext_resource type="AudioStream" uid="uid://dmuvv1dly7ntn" path="res://music/ruins/video_game_snowy_night.ogg" id="10_uig46"]
 [ext_resource type="AudioStream" uid="uid://dffcvhoaolbcs" path="res://music/bog/not_in_vain.ogg" id="11_6xw2y"]
+[ext_resource type="AudioStream" uid="uid://dbhppq5q1wh2m" path="res://music/opening_scene/hope_and_love.ogg" id="11_770j6"]
 [ext_resource type="AudioStream" uid="uid://casrf6j170mpj" path="res://music/ruins/beyond_time.ogg" id="12_cexc5"]
 [ext_resource type="AudioStream" uid="uid://cl4w6f2i5g44e" path="res://music/bog/inner_conflict.ogg" id="12_kvi71"]
 [ext_resource type="AudioStream" uid="uid://bxblnp8h0q2px" path="res://music/final_scene/false_reverie.ogg" id="15_cexc5"]
@@ -20,6 +21,14 @@
 [ext_resource type="AudioStream" uid="uid://cxe04q6r1boly" path="res://sfx/level_transition/level_fade_out/level_fade_out_3.wav" id="18_iogpy"]
 [ext_resource type="AudioStream" uid="uid://4v7ywsa0laah" path="res://sfx/level_transition/level_fade_in/level_fade_in.wav" id="19_fjrja"]
 [ext_resource type="FontFile" uid="uid://slu7qqljw5oa" path="res://Fonts/Minecraft.ttf" id="20_iogpy"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_jv1ff"]
+random_pitch = 1.0594631
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("16_1f6n0")
+stream_1/stream = ExtResource("17_fjrja")
+stream_2/stream = ExtResource("18_iogpy")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hlb1k"]
 random_pitch = 1.0594631
@@ -53,14 +62,6 @@ stream_0 = ExtResource("11_6xw2y")
 stream_1 = ExtResource("12_kvi71")
 stream_2 = ExtResource("15_fly0v")
 stream_3 = ExtResource("7_uydqu")
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_jv1ff"]
-random_pitch = 1.0594631
-random_volume_offset_db = 1.0
-streams_count = 3
-stream_0/stream = ExtResource("16_1f6n0")
-stream_1/stream = ExtResource("17_fjrja")
-stream_2/stream = ExtResource("18_iogpy")
 
 [node name="Multilevel" type="Node2D" unique_id=1547019737]
 script = ExtResource("1_wvn4e")
@@ -139,6 +140,16 @@ offset_right = 1152.0
 offset_bottom = 640.0
 color = Color(0, 0, 0, 1)
 
+[node name="sfx_level_fade_in" type="AudioStreamPlayer" parent="." unique_id=1574168766]
+stream = ExtResource("19_fjrja")
+bus = &"SFX"
+
+[node name="sfx_level_fade_out" type="AudioStreamPlayer" parent="." unique_id=641209457]
+stream = SubResource("AudioStreamRandomizer_jv1ff")
+volume_db = 3.0
+max_polyphony = 2
+bus = &"SFX"
+
 [node name="sfx_restart" type="AudioStreamPlayer" parent="." unique_id=1220991628]
 stream = SubResource("AudioStreamRandomizer_hlb1k")
 volume_db = 4.0
@@ -150,6 +161,11 @@ stream = SubResource("AudioStreamRandomizer_8bs6t")
 volume_db = -8.0
 max_polyphony = 3
 bus = &"SFX"
+
+[node name="hope_and_love" type="AudioStreamPlayer" parent="." unique_id=1584794373]
+stream = ExtResource("11_770j6")
+autoplay = true
+bus = &"Music"
 
 [node name="caves_playlist" type="AudioStreamPlayer" parent="." unique_id=1913306556]
 stream = SubResource("AudioStreamPlaylist_hlb1k")
@@ -167,13 +183,3 @@ bus = &"Music"
 [node name="false_reverie" type="AudioStreamPlayer" parent="." unique_id=2000017796]
 stream = ExtResource("15_cexc5")
 bus = &"Music"
-
-[node name="sfx_level_fade_out" type="AudioStreamPlayer" parent="." unique_id=641209457]
-stream = SubResource("AudioStreamRandomizer_jv1ff")
-volume_db = 3.0
-max_polyphony = 2
-bus = &"SFX"
-
-[node name="sfx_level_fade_in" type="AudioStreamPlayer" parent="." unique_id=1574168766]
-stream = ExtResource("19_fjrja")
-bus = &"SFX"
