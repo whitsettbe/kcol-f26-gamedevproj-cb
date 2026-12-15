@@ -48,11 +48,11 @@ const game_seq_paths = [
 #  (null means no audio)
 const game_seq_audio_starts = {
 	"res://cut-scenes/intro.tscn" : "hope_and_love",
-	"res://cut-scenes/welcome_caves.tscn" : null,
+	#"res://cut-scenes/welcome_caves.tscn" : null,
 	"res://levels/Caves/01 - Just Walk.tscn" : "caves_playlist",
-	"res://cut-scenes/welcome_ruins.tscn" : null,
+	#"res://cut-scenes/welcome_ruins.tscn" : null,
 	"res://levels/Ruins/11 - Not My Block.tscn" : "ruins_playlist",
-	"res://cut-scenes/welcome_bog.tscn" : null,
+	#"res://cut-scenes/welcome_bog.tscn" : null,
 	"res://levels/Bog/21 - Rolling.tscn" : "bog_playlist",
 	"res://levels/Bog/30 - Leroy.tscn" : "false_reverie"
 }
