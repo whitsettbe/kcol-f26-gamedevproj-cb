@@ -1,6 +1,7 @@
 extends Node
 
-var level_paths = [
+# Define the list of levels and cut scenes
+const game_seq_paths = [
 	"res://cut-scenes/intro.tscn",
 	#"res://levels/Playgrounds/playground0.tscn",
 	#"res://levels/Playgrounds/playground1.tscn",
@@ -41,24 +42,54 @@ var level_paths = [
 	"res://cut-scenes/final.tscn",
 	"res://cut-scenes/credits.tscn",
 	]
-var level_paths_reduced = [] # Keep a list skipping cut scenes
+
+# Define which sequence scenes should start various audio entries,
+#  with audio names matching AudioStreamPlayer nodes in multilevel
+#  (null means no audio)
+const game_seq_audio_starts = {
+	"res://cut-scenes/intro.tscn" : "hope_and_love",
+	#"res://cut-scenes/welcome_caves.tscn" : null,
+	"res://levels/Caves/01 - Just Walk.tscn" : "caves_playlist",
+	#"res://cut-scenes/welcome_ruins.tscn" : null,
+	"res://levels/Ruins/11 - Not My Block.tscn" : "ruins_playlist",
+	#"res://cut-scenes/welcome_bog.tscn" : null,
+	"res://levels/Bog/21 - Rolling.tscn" : "bog_playlist",
+	"res://levels/Bog/30 - Leroy.tscn" : "false_reverie"
+}
 	
-var level_idx = 0
-
-var level_scene
-
+# Track level numbers of the scenes
+var scene_level_numbers = []
+	# ^ list mapping scene positions to level numbers,
+	# with levels 1-indexed and 0 as a flag for cut scenes
+var total_num_levels = 0
+	
+# Status variables
+var game_seq_idx = 0
+var game_seq_scene
 var current_layer_menu = ""
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	# Debug: confirm that the level paths are
-	#  all valid.
-	for path in level_paths:
+	
+	# Confirm that the level paths are all valid
+	#  and precompute their level numbers.
+	var level_num = 1
+	for path in game_seq_paths:
 		assert(ResourceLoader.exists(path),
 			"Path \"{0}\" not found.".format([path]))
 		if is_level_object_path(path):
-			level_paths_reduced.append(path)
-		
+			scene_level_numbers.append(level_num)
+			level_num += 1
+		else:
+			scene_level_numbers.append(0)
+	total_num_levels = level_num - 1
+			
+	# Confirm that level audio is attributed to levels that exist
+	for path in game_seq_audio_starts:
+		assert(path in game_seq_paths,
+			("You can't associate audio to a scene ({0})"
+			+ " that isn't in Globals.game_seq_paths").format([path]))
+	
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

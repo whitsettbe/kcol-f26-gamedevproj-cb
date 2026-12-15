@@ -40,7 +40,7 @@ script/source = "extends VBoxContainer
 func _ready() -> void:
 	
 	# Check if a game is in progress
-	if Globals.level_idx == 0:
+	if Globals.game_seq_idx == 0:
 		# If no current game, don't show \"continue\"
 		$Continue.hide()
 		$\"New Game\".grab_focus()

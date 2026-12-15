@@ -41,13 +41,13 @@ func create_buttons():
 
 # Goes to level corresponding to button pressed
 func _on_button_pressed(level: Variant) -> void:
-	var tempIdx = Globals.level_paths.find(layer_path + level)
+	var tempIdx = Globals.game_seq_paths.find(layer_path + level)
 	if(tempIdx != -1):
 		get_tree().paused = false
-		if(Globals.level_scene != null):
-			Globals.level_scene.queue_free()
-		Globals.level_idx = Globals.level_paths.find(layer_path + level)
+		if(Globals.game_seq_scene != null):
+			Globals.game_seq_scene.queue_free()
+		Globals.game_seq_idx = Globals.game_seq_paths.find(layer_path + level)
 		get_tree().change_scene_to_file("res://scenes/multilevel.tscn")
 	else:
-		print(level + " is not in the level_paths array.")
+		print(level + " is not in the game_seq_paths array.")
 	

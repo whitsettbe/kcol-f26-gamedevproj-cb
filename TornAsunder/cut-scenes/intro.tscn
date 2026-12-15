@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c6ewj6tmx2ihi"]
 
 [ext_resource type="Script" uid="uid://cvlmlib0voj8t" path="res://cut-scenes/cut-scene.gd" id="1_lu0bb"]
-[ext_resource type="AudioStream" uid="uid://dbhppq5q1wh2m" path="res://music/opening_scene/hope_and_love.ogg" id="2_02ddn"]
 [ext_resource type="FontFile" uid="uid://slu7qqljw5oa" path="res://Fonts/Minecraft.ttf" id="2_xf62s"]
 
 [node name="Intro" type="Node2D" unique_id=385759495]
@@ -78,8 +77,3 @@ and the world you knew.
 
 It seems as if you have been ... TORN ASUNDER!"
 horizontal_alignment = 1
-
-[node name="hope_and_love" type="AudioStreamPlayer" parent="." unique_id=1630439514]
-stream = ExtResource("2_02ddn")
-autoplay = true
-bus = &"Music"
