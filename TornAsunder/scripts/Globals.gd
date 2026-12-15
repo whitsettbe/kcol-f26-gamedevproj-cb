@@ -1,6 +1,6 @@
 extends Node
 
-var level_paths = [
+var game_seq_paths = [
 	"res://cut-scenes/intro.tscn",
 	#"res://levels/Playgrounds/playground0.tscn",
 	#"res://levels/Playgrounds/playground1.tscn",
@@ -41,15 +41,16 @@ var level_paths = [
 	"res://cut-scenes/final.tscn",
 	"res://cut-scenes/credits.tscn",
 	]
+	
+# Track level numbers of the scenes
 var scene_level_numbers = []
 	# ^ list mapping scene positions to level numbers,
 	# with levels 1-indexed and 0 as a flag for cut scenes
 var total_num_levels = 0
 	
-var level_idx = 0
-
-var level_scene
-
+# Status variables
+var game_seq_idx = 0
+var game_seq_scene
 var current_layer_menu = ""
 
 # Called when the node enters the scene tree for the first time.
@@ -58,7 +59,7 @@ func _ready() -> void:
 	# Confirm that the level paths are all valid
 	#  and precompute their level numbers.
 	var level_num = 1
-	for path in level_paths:
+	for path in game_seq_paths:
 		assert(ResourceLoader.exists(path),
 			"Path \"{0}\" not found.".format([path]))
 		if is_level_object_path(path):

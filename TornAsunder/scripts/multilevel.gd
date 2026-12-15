@@ -2,8 +2,8 @@ extends Node2D
 
 # Keep track of the undo stack,
 #  and the times when states were pushed to it
-var level_scene_stack = []
-var level_scene_stack_times = [] # seconds
+var game_seq_scene_stack = []
+var game_seq_scene_stack_times = [] # seconds
 var current_layer
 	# The current layer the level being played is. 
 	#  Used to keep track of layer changes, so 
@@ -34,7 +34,7 @@ var level_fading = false # indicate whether a fade is in progress
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	load_level(Globals.level_idx)
+	load_level(Globals.game_seq_idx)
 	fadein()
 
 
@@ -46,42 +46,42 @@ func _process(delta: float) -> void:
 # Load the indicated level, attaching its completion
 #  signal to this script.
 func load_level(idx : int) -> void:
-	Globals.level_scene = load(Globals.level_paths[idx]).instantiate()
-	call_deferred("add_child", Globals.level_scene)
+	Globals.game_seq_scene = load(Globals.game_seq_paths[idx]).instantiate()
+	call_deferred("add_child", Globals.game_seq_scene)
 	connect_level_signals()
-	level_scene_stack = []
-	level_scene_stack_times = []
+	game_seq_scene_stack = []
+	game_seq_scene_stack_times = []
 	
-	if Globals.level_scene is Level:
+	if Globals.game_seq_scene is Level:
 		# These things don't make sense for cut scenes
 
 		compute_level_transform()
 		
 		# Check to see if the playlist should be changed,
 		#  or if the final level audio should play. 
-		check_for_layer_change(Globals.level_scene.layer)
+		check_for_layer_change(Globals.game_seq_scene.layer)
 		check_for_final_level()
 	
 	
 	# Hide HUD etc. if on a cut scene
 	for ui_element in [$LevelFrame, $HUD]:
-		ui_element.visible = (Globals.level_scene is Level)
+		ui_element.visible = (Globals.game_seq_scene is Level)
 	for ui_element in [$CutHUD]:
-		ui_element.visible = (Globals.level_scene is CutScene)
+		ui_element.visible = (Globals.game_seq_scene is CutScene)
 
 
 # Connect the level scene's signals to scripts in this file
 func connect_level_signals() -> void:
-	Globals.level_scene.connect("level_completed",
+	Globals.game_seq_scene.connect("level_completed",
 			_on_level_completed)
-	if Globals.level_scene is not CutScene:
-		Globals.level_scene.connect("state_push_requested",
+	if Globals.game_seq_scene is not CutScene:
+		Globals.game_seq_scene.connect("state_push_requested",
 				_on_state_push_requested)
-		Globals.level_scene.connect("state_drop_requested",
+		Globals.game_seq_scene.connect("state_drop_requested",
 				_on_state_drop_requested)
-		Globals.level_scene.connect("state_undo_requested",
+		Globals.game_seq_scene.connect("state_undo_requested",
 				_on_state_undo_requested)
-		Globals.level_scene.connect("level_reset_requested",
+		Globals.game_seq_scene.connect("level_reset_requested",
 				_on_level_reset_requested)
 
 
@@ -95,14 +95,14 @@ func _on_level_completed() -> void:
 		return
 	
 	await fadeout()
-	Globals.level_scene.queue_free()
-	Globals.level_idx += 1
-	if Globals.level_idx < len(Globals.level_paths):
-		load_level(Globals.level_idx)
+	Globals.game_seq_scene.queue_free()
+	Globals.game_seq_idx += 1
+	if Globals.game_seq_idx < len(Globals.game_seq_paths):
+		load_level(Globals.game_seq_idx)
 		await fadein()
 	else:
 		# Go back to main menu and reset progress
-		Globals.level_idx = 0
+		Globals.game_seq_idx = 0
 		get_tree().change_scene_to_file("res://UI/scenes/main_menu.tscn")
 		
 
@@ -140,24 +140,24 @@ func fade_is_complete() -> bool:
 #  but only if no blocks are actively rolling!
 func _on_state_push_requested() -> void:
 	
-	if Globals.level_scene.any_active_rolls():
+	if Globals.game_seq_scene.any_active_rolls():
 		return
 	
 	# Push the state and the current time
-	level_scene_stack.push_back(PackedScene.new())
-	level_scene_stack.back().pack(Globals.level_scene)
-	level_scene_stack_times.push_back(
+	game_seq_scene_stack.push_back(PackedScene.new())
+	game_seq_scene_stack.back().pack(Globals.game_seq_scene)
+	game_seq_scene_stack_times.push_back(
 			Time.get_ticks_msec() / 1e3)
 
 # Delete the last entry on the undo stack,
 #  but only if it was pushed recently!
 func _on_state_drop_requested() -> void:
 	var current_time = Time.get_ticks_msec() / 1e3
-	if len(level_scene_stack) > 0 \
-			and current_time - level_scene_stack_times.back() \
+	if len(game_seq_scene_stack) > 0 \
+			and current_time - game_seq_scene_stack_times.back() \
 			< STACK_DELETION_TIME_WINDOW:
-		level_scene_stack.pop_back()
-		level_scene_stack_times.pop_back()
+		game_seq_scene_stack.pop_back()
+		game_seq_scene_stack_times.pop_back()
 
 
 # Load the last entry on the undo stack
@@ -167,11 +167,11 @@ func _on_state_drop_requested() -> void:
 #  on the part of Godot. See discussion at
 #  github.com/godotengine/godot/issues/85372.
 func _on_state_undo_requested() -> void:
-	if len(level_scene_stack) > 0:
-		Globals.level_scene.queue_free()
-		Globals.level_scene = level_scene_stack.pop_back().instantiate()
-		level_scene_stack_times.pop_back()
-		call_deferred("add_child", Globals.level_scene)
+	if len(game_seq_scene_stack) > 0:
+		Globals.game_seq_scene.queue_free()
+		Globals.game_seq_scene = game_seq_scene_stack.pop_back().instantiate()
+		game_seq_scene_stack_times.pop_back()
+		call_deferred("add_child", Globals.game_seq_scene)
 		connect_level_signals()
 		
 		# Undo sfx
@@ -180,8 +180,8 @@ func _on_state_undo_requested() -> void:
 
 # Reset the current level
 func _on_level_reset_requested() -> void:
-	Globals.level_scene.queue_free()
-	load_level(Globals.level_idx)
+	Globals.game_seq_scene.queue_free()
+	load_level(Globals.game_seq_idx)
 	
 	# Restart sfx
 	sfx_restart.play()
@@ -195,7 +195,7 @@ func compute_level_transform() -> void:
 	# Compute the pixel rectangle containing the map,
 	#  excluding its extra bounding walls.
 	var tilemap : TileMapLayer = \
-			Globals.level_scene.get_node("FloorOverlays")
+			Globals.game_seq_scene.get_node("FloorOverlays")
 	var grid_rect = tilemap.get_used_rect()
 	var grid_rect_contracted = Rect2i(
 		grid_rect.position + Vector2i.ONE,
@@ -213,7 +213,7 @@ func compute_level_transform() -> void:
 	scale_ratio *= MAX_LEVEL_SIZE_FACTOR
 	
 	# Set the level scale
-	Globals.level_scene.scale = Vector2.ONE * scale_ratio
+	Globals.game_seq_scene.scale = Vector2.ONE * scale_ratio
 	var rect_rescaled = Rect2(
 		rect_contracted.position * scale_ratio,
 		rect_contracted.size * scale_ratio
@@ -225,7 +225,7 @@ func compute_level_transform() -> void:
 	var offset_needed = viewport_center - level_center
 	
 	# Apply the translation
-	Globals.level_scene.position = offset_needed
+	Globals.game_seq_scene.position = offset_needed
 	var rect_recentered = Rect2(
 		rect_rescaled.position + offset_needed,
 		rect_rescaled.size
@@ -281,7 +281,7 @@ func check_for_layer_change(newLayer) -> void:
 # Checks to see if the level is the final level,
 #  If so, play the finale music.
 func check_for_final_level()-> void:
-		if(Globals.level_scene.is_final == true):
+		if(Globals.game_seq_scene.is_final == true):
 			
 			# Stop music currently playing
 			caves_playlist.stop()
