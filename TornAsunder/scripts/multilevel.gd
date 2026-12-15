@@ -66,13 +66,7 @@ func load_game_seq(idx : int) -> void:
 	level_state_stack_times = []
 	
 	if Globals.game_seq_scene is Level:
-		# These things don't make sense for cut scenes
 		compute_level_transform()
-		
-		# Check to see if the playlist should be changed,
-		#  or if the final level audio should play. 
-		#check_for_layer_change(Globals.game_seq_scene.layer)
-		#check_for_final_level()
 	
 	# Hide HUD etc. if on a cut scene
 	for ui_element in [$LevelFrame, $HUD]:
@@ -308,43 +302,3 @@ func update_audio(force : bool = false) -> void:
 				Globals.game_seq_paths[Globals.game_seq_idx]]
 		if desired_aud_name != null:
 			get_node(desired_aud_name).play()
-
-
-# Checks to see if layers have changed between
-#  levels. If they have, then the Playlist of music corrosponding 
-#  to the approproate layer plays.
-#  
-#  NOTE: Currently, this function is called when you use the level
-#  navigator to go to a level in the layer you are already in, 
-#  this is less than ideal but works good enough for now. 
-#func check_for_layer_change(newLayer) -> void:
-#	if (newLayer != current_layer):
-#		
-#		# Stop previous playlist
-#		caves_playlist.stop()
-#		ruins_playlist.stop()
-#		bog_playlist.stop()
-#		
-#		# Play correct playlist
-#		if (newLayer == 0):
-#			caves_playlist.play()
-#		if (newLayer == 1):
-#			ruins_playlist.play()
-#		if(newLayer == 2):
-#			bog_playlist.play()
-#		
-#		# Update layer
-#		current_layer = newLayer
-
-# Checks to see if the level is the final level,
-#  If so, play the finale music.
-#func check_for_final_level()-> void:
-#		if(Globals.game_seq_scene.is_final == true):
-#			
-#			# Stop music currently playing
-#			caves_playlist.stop()
-#			ruins_playlist.stop()
-#			bog_playlist.stop()
-#			
-#			# Play false reverie
-#			false_reverie.play()
