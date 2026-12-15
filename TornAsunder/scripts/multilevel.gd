@@ -2,8 +2,8 @@ extends Node2D
 
 # Keep track of the undo stack,
 #  and the times when states were pushed to it
-var game_seq_scene_stack = []
-var game_seq_scene_stack_times = [] # seconds
+var level_state_stack = []
+var level_state_stack_times = [] # seconds
 var current_layer
 	# The current layer the level being played is. 
 	#  Used to keep track of layer changes, so 
@@ -34,7 +34,16 @@ var level_fading = false # indicate whether a fade is in progress
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	load_level(Globals.game_seq_idx)
+	
+	# DEBUG: check that the requested audio streams exist
+	for stream_name in Globals.game_seq_audio_starts.values():
+		if stream_name != null:
+			assert(self.get_node_or_null(stream_name) is AudioStreamPlayer,
+				("An AudioStreamPlayer named \"{0}\""
+				 + " could not be found in multilevel.").format([stream_name]))
+	
+	# Start the current level or cut scene
+	load_game_seq(Globals.game_seq_idx)
 	fadein()
 
 
@@ -45,12 +54,12 @@ func _process(delta: float) -> void:
 
 # Load the indicated level, attaching its completion
 #  signal to this script.
-func load_level(idx : int) -> void:
+func load_game_seq(idx : int) -> void:
 	Globals.game_seq_scene = load(Globals.game_seq_paths[idx]).instantiate()
 	call_deferred("add_child", Globals.game_seq_scene)
-	connect_level_signals()
-	game_seq_scene_stack = []
-	game_seq_scene_stack_times = []
+	connect_game_seq_signals()
+	level_state_stack = []
+	level_state_stack_times = []
 	
 	if Globals.game_seq_scene is Level:
 		# These things don't make sense for cut scenes
@@ -71,7 +80,7 @@ func load_level(idx : int) -> void:
 
 
 # Connect the level scene's signals to scripts in this file
-func connect_level_signals() -> void:
+func connect_game_seq_signals() -> void:
 	Globals.game_seq_scene.connect("level_completed",
 			_on_level_completed)
 	if Globals.game_seq_scene is not CutScene:
@@ -85,8 +94,8 @@ func connect_level_signals() -> void:
 				_on_level_reset_requested)
 
 
-# When a level ends, delete it and load the next one,
-#  or quit if there is none (temporary behavior)
+# When a level (or cut scene) ends, delete it and load the next one,
+#  or quit to title screen if there is none.
 func _on_level_completed() -> void:
 
 	# If there is already a fade happening,
@@ -98,7 +107,7 @@ func _on_level_completed() -> void:
 	Globals.game_seq_scene.queue_free()
 	Globals.game_seq_idx += 1
 	if Globals.game_seq_idx < len(Globals.game_seq_paths):
-		load_level(Globals.game_seq_idx)
+		load_game_seq(Globals.game_seq_idx)
 		await fadein()
 	else:
 		# Go back to main menu and reset progress
@@ -144,20 +153,20 @@ func _on_state_push_requested() -> void:
 		return
 	
 	# Push the state and the current time
-	game_seq_scene_stack.push_back(PackedScene.new())
-	game_seq_scene_stack.back().pack(Globals.game_seq_scene)
-	game_seq_scene_stack_times.push_back(
+	level_state_stack.push_back(PackedScene.new())
+	level_state_stack.back().pack(Globals.game_seq_scene)
+	level_state_stack_times.push_back(
 			Time.get_ticks_msec() / 1e3)
 
 # Delete the last entry on the undo stack,
 #  but only if it was pushed recently!
 func _on_state_drop_requested() -> void:
 	var current_time = Time.get_ticks_msec() / 1e3
-	if len(game_seq_scene_stack) > 0 \
-			and current_time - game_seq_scene_stack_times.back() \
+	if len(level_state_stack) > 0 \
+			and current_time - level_state_stack_times.back() \
 			< STACK_DELETION_TIME_WINDOW:
-		game_seq_scene_stack.pop_back()
-		game_seq_scene_stack_times.pop_back()
+		level_state_stack.pop_back()
+		level_state_stack_times.pop_back()
 
 
 # Load the last entry on the undo stack
@@ -167,12 +176,12 @@ func _on_state_drop_requested() -> void:
 #  on the part of Godot. See discussion at
 #  github.com/godotengine/godot/issues/85372.
 func _on_state_undo_requested() -> void:
-	if len(game_seq_scene_stack) > 0:
+	if len(level_state_stack) > 0:
 		Globals.game_seq_scene.queue_free()
-		Globals.game_seq_scene = game_seq_scene_stack.pop_back().instantiate()
-		game_seq_scene_stack_times.pop_back()
+		Globals.game_seq_scene = level_state_stack.pop_back().instantiate()
+		level_state_stack_times.pop_back()
 		call_deferred("add_child", Globals.game_seq_scene)
-		connect_level_signals()
+		connect_game_seq_signals()
 		
 		# Undo sfx
 		sfx_undo.play()
@@ -181,7 +190,7 @@ func _on_state_undo_requested() -> void:
 # Reset the current level
 func _on_level_reset_requested() -> void:
 	Globals.game_seq_scene.queue_free()
-	load_level(Globals.game_seq_idx)
+	load_game_seq(Globals.game_seq_idx)
 	
 	# Restart sfx
 	sfx_restart.play()

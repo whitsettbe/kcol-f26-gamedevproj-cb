@@ -1,6 +1,7 @@
 extends Node
 
-var game_seq_paths = [
+# Define the list of levels and cut scenes
+const game_seq_paths = [
 	"res://cut-scenes/intro.tscn",
 	#"res://levels/Playgrounds/playground0.tscn",
 	#"res://levels/Playgrounds/playground1.tscn",
@@ -41,6 +42,20 @@ var game_seq_paths = [
 	"res://cut-scenes/final.tscn",
 	"res://cut-scenes/credits.tscn",
 	]
+
+# Define which sequence scenes should start various audio entries,
+#  with audio names matching AudioStreamPlayer nodes in multilevel
+#  (null means no audio)
+const game_seq_audio_starts = {
+	"res://cut-scenes/intro.tscn" : null,
+	"res://cut-scenes/welcome_caves.tscn" : null,
+	"res://levels/Caves/01 - Just Walk.tscn" : "caves_playlist",
+	"res://cut-scenes/welcome_ruins.tscn" : null,
+	"res://levels/Ruins/11 - Not My Block.tscn" : "ruins_playlist",
+	"res://cut-scenes/welcome_bog.tscn" : null,
+	"res://levels/Bog/21 - Rolling.tscn" : "bog_playlist",
+	"res://levels/Bog/30 - Leroy.tscn" : "false_reverie"
+}
 	
 # Track level numbers of the scenes
 var scene_level_numbers = []
