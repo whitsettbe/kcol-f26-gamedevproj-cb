@@ -36,7 +36,8 @@ var background_audio : Array[AudioStreamPlayer]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	
-	# DEBUG: check that the requested audio streams exist
+	# Check that the requested background audio streams exist
+	#  and save a list of them (for easy stopping)
 	for stream_name in Globals.game_seq_audio_starts.values():
 		if stream_name != null:
 			assert(self.get_node_or_null(stream_name) is AudioStreamPlayer,
@@ -46,7 +47,7 @@ func _ready() -> void:
 	
 	# Start the current level or cut scene
 	load_game_seq(Globals.game_seq_idx)
-	update_audio(true) # force audio to start
+	update_background_audio(true) # force audio to start
 	fadein()
 
 
@@ -55,13 +56,13 @@ func _process(delta: float) -> void:
 	pass
 	
 
-# Load the indicated level, attaching its completion
-#  signal to this script.
+# Load the indicated game sequence entry, attaching
+#  its completion signal to this script.
 func load_game_seq(idx : int) -> void:
 	Globals.game_seq_scene = load(Globals.game_seq_paths[idx]).instantiate()
 	call_deferred("add_child", Globals.game_seq_scene)
 	connect_game_seq_signals()
-	update_audio()
+	update_background_audio()
 	level_state_stack = []
 	level_state_stack_times = []
 	
@@ -262,7 +263,7 @@ func compute_level_transform() -> void:
 #  scanning for the most recent game sequence element with specified audio.
 #  If false, audio will not be changed unless Globals specifically specifies
 #  new audio for this scene.
-func update_audio(force : bool = false) -> void:
+func update_background_audio(force : bool = false) -> void:
 	
 	# If forcing new audio...
 	if force:
