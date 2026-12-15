@@ -96,54 +96,6 @@ color = Color(0, 0, 0, 1)
 
 [node name="HUD" parent="." unique_id=898248560 instance=ExtResource("3_wvn4e")]
 
-[node name="sfx_restart" type="AudioStreamPlayer" parent="." unique_id=1220991628]
-stream = SubResource("AudioStreamRandomizer_hlb1k")
-volume_db = 4.0
-max_polyphony = 3
-bus = &"SFX"
-
-[node name="sfx_undo" type="AudioStreamPlayer" parent="." unique_id=2061236835]
-stream = SubResource("AudioStreamRandomizer_8bs6t")
-volume_db = -8.0
-max_polyphony = 3
-bus = &"SFX"
-
-[node name="TransitionCanvas" type="CanvasLayer" parent="." unique_id=171466578]
-layer = 2
-
-[node name="Cover" type="ColorRect" parent="TransitionCanvas" unique_id=1512334921]
-modulate = Color(1, 1, 1, 0)
-offset_right = 1152.0
-offset_bottom = 640.0
-color = Color(0, 0, 0, 1)
-
-[node name="caves_playlist" type="AudioStreamPlayer" parent="." unique_id=1913306556]
-stream = SubResource("AudioStreamPlaylist_hlb1k")
-volume_db = -4.204
-bus = &"Music"
-
-[node name="ruins_playlist" type="AudioStreamPlayer" parent="." unique_id=1315990646]
-stream = SubResource("AudioStreamPlaylist_epwrj")
-bus = &"Music"
-
-[node name="bog_playlist" type="AudioStreamPlayer" parent="." unique_id=1973466169]
-stream = SubResource("AudioStreamPlaylist_8bs6t")
-bus = &"Music"
-
-[node name="false_reverie" type="AudioStreamPlayer" parent="." unique_id=2000017796]
-stream = ExtResource("15_cexc5")
-bus = &"Music"
-
-[node name="sfx_level_fade_out" type="AudioStreamPlayer" parent="." unique_id=641209457]
-stream = SubResource("AudioStreamRandomizer_jv1ff")
-volume_db = 3.0
-max_polyphony = 2
-bus = &"SFX"
-
-[node name="sfx_level_fade_in" type="AudioStreamPlayer" parent="." unique_id=1574168766]
-stream = ExtResource("19_fjrja")
-bus = &"SFX"
-
 [node name="CutHUD" type="CanvasLayer" parent="." unique_id=236564476]
 
 [node name="LeftInstructions" type="Label" parent="CutHUD" unique_id=1284762678]
@@ -177,3 +129,51 @@ text = "Skip: Space"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
+
+[node name="TransitionCanvas" type="CanvasLayer" parent="." unique_id=171466578]
+layer = 2
+
+[node name="Cover" type="ColorRect" parent="TransitionCanvas" unique_id=1512334921]
+modulate = Color(1, 1, 1, 0)
+offset_right = 1152.0
+offset_bottom = 640.0
+color = Color(0, 0, 0, 1)
+
+[node name="sfx_restart" type="AudioStreamPlayer" parent="." unique_id=1220991628]
+stream = SubResource("AudioStreamRandomizer_hlb1k")
+volume_db = 4.0
+max_polyphony = 3
+bus = &"SFX"
+
+[node name="sfx_undo" type="AudioStreamPlayer" parent="." unique_id=2061236835]
+stream = SubResource("AudioStreamRandomizer_8bs6t")
+volume_db = -8.0
+max_polyphony = 3
+bus = &"SFX"
+
+[node name="caves_playlist" type="AudioStreamPlayer" parent="." unique_id=1913306556]
+stream = SubResource("AudioStreamPlaylist_hlb1k")
+volume_db = -4.204
+bus = &"Music"
+
+[node name="ruins_playlist" type="AudioStreamPlayer" parent="." unique_id=1315990646]
+stream = SubResource("AudioStreamPlaylist_epwrj")
+bus = &"Music"
+
+[node name="bog_playlist" type="AudioStreamPlayer" parent="." unique_id=1973466169]
+stream = SubResource("AudioStreamPlaylist_8bs6t")
+bus = &"Music"
+
+[node name="false_reverie" type="AudioStreamPlayer" parent="." unique_id=2000017796]
+stream = ExtResource("15_cexc5")
+bus = &"Music"
+
+[node name="sfx_level_fade_out" type="AudioStreamPlayer" parent="." unique_id=641209457]
+stream = SubResource("AudioStreamRandomizer_jv1ff")
+volume_db = 3.0
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="sfx_level_fade_in" type="AudioStreamPlayer" parent="." unique_id=1574168766]
+stream = ExtResource("19_fjrja")
+bus = &"SFX"

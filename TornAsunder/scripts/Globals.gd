@@ -41,7 +41,10 @@ var level_paths = [
 	"res://cut-scenes/final.tscn",
 	"res://cut-scenes/credits.tscn",
 	]
-var level_paths_reduced = [] # Keep a list skipping cut scenes
+var scene_level_numbers = []
+	# ^ list mapping scene positions to level numbers,
+	# with levels 1-indexed and 0 as a flag for cut scenes
+var total_num_levels = 0
 	
 var level_idx = 0
 
@@ -51,14 +54,19 @@ var current_layer_menu = ""
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	# Debug: confirm that the level paths are
-	#  all valid.
+	
+	# Confirm that the level paths are all valid
+	#  and precompute their level numbers.
+	var level_num = 1
 	for path in level_paths:
 		assert(ResourceLoader.exists(path),
 			"Path \"{0}\" not found.".format([path]))
 		if is_level_object_path(path):
-			level_paths_reduced.append(path)
-		
+			scene_level_numbers.append(level_num)
+			level_num += 1
+		else:
+			scene_level_numbers.append(0)
+	total_num_levels = level_num - 1
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
