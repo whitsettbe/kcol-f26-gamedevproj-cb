@@ -13,6 +13,9 @@ func _process(delta: float) -> void:
 
 # Unpauses the game and hides the pause menu
 func resume():
+	if $"Layer Navigator".visible:
+		$"Layer Navigator".close()
+		$PanelContainer.show()
 	get_tree().paused = false
 	hide()
 
